@@ -42,6 +42,8 @@ Fusionner ensuite la même étiquette dans le dépôt, pour que ses alertes Depe
 - User : cwsecretsdaddou
 - URL : secrets.collectifweb.ca
 - Panel : RunCloud
+- Serveur appelé à être remplacé vers la mi-décembre 2026 (dit par Alexandre le 16/11/2026) : Secrets
+  déménagera avec les autres applis. Plan à valider : `../CW_monitoring/docs/plan-migration-serveur-ubuntu-24.md`.
 
 ---
 

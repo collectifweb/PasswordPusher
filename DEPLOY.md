@@ -91,6 +91,11 @@ Vérification :
 curl -sf -H 'Host: secrets.collectifweb.ca' http://127.0.0.1:5100/up && echo "OK"
 ```
 
+Le 16/11/2026 (2.14.3 -> 2.17.2, 33 s de coupure), la bascule est passée par un script : contrôles, sauvegarde
+(`.env`, compose, base) dans `~/sauvegardes/`, bascule, retour automatique à l'ancienne version en cas d'échec.
+Il est gardé hors git, avec le parcours de contrôle dans le navigateur (le mode `complet` crée et lit un partage
+témoin) : `tasks/bascule-217.sh` et `tasks/parcours-secrets.js`. Bons modèles pour la prochaine version ou la migration.
+
 Les personnalisations CW (CSS, JS, env vars) survivent car elles sont montées en volume ou injectées par nginx, pas dans l'image.
 
 > **Attention** : si l'upstream modifie la structure HTML du formulaire, le CSS ou le JS custom pourrait ne plus cibler les bons éléments. Vérifier visuellement le site après chaque update.
