@@ -1,7 +1,9 @@
-## Déploiement - RunCloud / Digital Ocean
+## Déploiement - RunCloud / VPS OVH « CW apps »
 
-**Serveur** : 159.89.118.112
-**User** : cwsecretsdaddou
+**Serveur** : 51.222.220.6 (VPS « CW apps » chez OVH, Ubuntu 26.04), depuis le 27/11/2026. Avant : 159.89.118.112
+(DigitalOcean), où l'ancien conteneur reste arrêté : ne jamais le relancer, deux Secrets écriraient chacun dans sa base.
+**User** : cwsecretsdaddou (connexion par clé ; ni sudo général ni accès direct à Docker : `sudo cw-secrets <verbe>`)
+**Administration** : compte `ubuntu` du VPS (compose, nginx, `.env`)
 **URL** : secrets.collectifweb.ca
 **Gestion serveur** : RunCloud
 **App** : Docker (pglombardo/pwpush:2.17.2, version épinglée ; 2.14.3 le 17/10/2026, 2.17.2 le 16/11/2026)
@@ -10,12 +12,18 @@
 ### Fichiers sur le serveur
 
 ```
-~/pwpush/
-  docker-compose.yml   # Container config
-  .env                 # Secrets et variables (chmod 600)
-  custom.css           # CSS Collectif (volume mount)
-  cw-custom.js         # JS custom (servi par nginx)
+/opt/cw-docker/secrets/          # root, lisible par tous
+  compose.yml                    # = deploy/docker-compose.yml (image épinglée par empreinte)
+  custom.css                     # CSS Collectif (monté dans le conteneur)
+  cw-custom.js                   # JS custom (servi par nginx)
+/srv/cw/secrets/.env             # secrets et variables (root, 600)
+/usr/local/sbin/cw-secrets       # script root : etat, sante, version, journaux, demarrer, arreter, redemarrer, installer-fichiers
+/etc/sudoers.d/cw-deploiement    # cwsecretsdaddou n'a droit qu'à ces 8 verbes
+~cwsecretsdaddou/pwpush/         # dépôt du compte : custom.css et cw-custom.js à installer
 ```
+
+Base : SQLite dans le volume Docker `cw-secrets-storage` (`db/production.sqlite3`). Le conteneur tourne en UID 1000,
+sans aucune capacité Linux (`cap_drop: ALL`), plafonné à 1 Go de mémoire.
 
 ### Configs nginx (RunCloud)
 
@@ -75,20 +83,20 @@ Pour appliquer une nouvelle version :
 1. Essayer d'abord la nouvelle image en local, avec les réglages de prod et des clés de test : le CSS
    et le JS custom visent la structure HTML de l'image, et la CSP peut changer.
 2. Changer l'étiquette dans `deploy/docker-compose.yml`, copier le fichier sur le serveur.
-3. Sauvegarder la base (volume `pwpush_pwpush-storage`, conteneur arrêté) et le `.env`.
-4. Appliquer :
+3. Sauvegarder la base (volume `cw-secrets-storage`, conteneur arrêté) et le `.env`.
+4. Appliquer, avec le compte `ubuntu` (le compose appartient à root) :
 
 ```bash
-ssh cwsecretsdaddou@159.89.118.112
-cd ~/pwpush
-docker compose pull                 # Télécharge l'image épinglée
-docker compose up -d --wait         # Redémarre (≈ 1 min avec la précompilation CSS, mesuré le 17/10/2026)
-docker compose logs pwpush | grep -E "Version|migrat"
+scp deploy/docker-compose.yml ubuntu@51.222.220.6:/tmp/compose.yml
+ssh ubuntu@51.222.220.6
+sudo install -o root -g root -m 0644 /tmp/compose.yml /opt/cw-docker/secrets/compose.yml
+sudo cw-secrets redemarrer          # télécharge l'image et recrée le conteneur (sain en 21 s le 27/11/2026)
+sudo cw-secrets journaux | grep -E "Version|migrat"
 ```
 
 Vérification :
 ```bash
-curl -sf -H 'Host: secrets.collectifweb.ca' http://127.0.0.1:5100/up && echo "OK"
+ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets sante; sudo cw-secrets version"
 ```
 
 Le 16/11/2026 (2.14.3 -> 2.17.2, 33 s de coupure), la bascule est passée par un script : contrôles, sauvegarde
@@ -128,16 +136,14 @@ git push origin master
 Si tu modifies `deploy/custom.css`, `deploy/cw-custom.js` ou les configs nginx en local :
 
 ```bash
-# CSS ou JS custom
-scp deploy/custom.css cwsecretsdaddou@159.89.118.112:~/pwpush/
-scp deploy/cw-custom.js cwsecretsdaddou@159.89.118.112:~/pwpush/
+# CSS ou JS custom : déposés dans le dépôt du compte, puis installés par root et conteneur recréé
+# (nécessaire pour le CSS, que PWP_PRECOMPILE recompile au démarrage)
+scp deploy/custom.css deploy/cw-custom.js cwsecretsdaddou@51.222.220.6:~/pwpush/
+ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets installer-fichiers"
 
-# Redémarrer le container (nécessaire pour le CSS car PWP_PRECOMPILE recompile au boot)
-ssh cwsecretsdaddou@159.89.118.112 "cd ~/pwpush && docker compose down && docker compose up -d"
-
-# Configs nginx (si modifiées)
-scp deploy/nginx/*.conf cwsecretsdaddou@159.89.118.112:/tmp/
-ssh cwsecretsdaddou@159.89.118.112 "sudo cp /tmp/app-secrets.*.conf /etc/nginx-rc/extra.d/ && sudo nginx-rc -t && sudo systemctl reload nginx-rc"
+# Configs nginx (si modifiées), avec le compte ubuntu
+scp deploy/nginx/*.conf ubuntu@51.222.220.6:/tmp/
+ssh ubuntu@51.222.220.6 "sudo cp /tmp/app-secrets.*.conf /etc/nginx-rc/extra.d/ && sudo nginx-rc -t && sudo systemctl reload nginx-rc"
 ```
 
 ---
@@ -145,20 +151,20 @@ ssh cwsecretsdaddou@159.89.118.112 "sudo cp /tmp/app-secrets.*.conf /etc/nginx-r
 ## Commandes utiles
 
 ```bash
-# Logs du container
-ssh cwsecretsdaddou@159.89.118.112 "cd ~/pwpush && docker compose logs -f"
+# Logs du container (200 dernières lignes)
+ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets journaux"
 
 # Redémarrer
-ssh cwsecretsdaddou@159.89.118.112 "cd ~/pwpush && docker compose restart"
+ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets redemarrer"
 
 # Voir la version en cours
 curl -s https://secrets.collectifweb.ca/api/v1/version.json
 
-# Recharger nginx
-ssh cwsecretsdaddou@159.89.118.112 "sudo nginx-rc -t && sudo systemctl reload nginx-rc"
+# Recharger nginx (compte ubuntu)
+ssh ubuntu@51.222.220.6 "sudo nginx-rc -t && sudo systemctl reload nginx-rc"
 
 # Health check
-ssh cwsecretsdaddou@159.89.118.112 "curl -sf -H 'Host: secrets.collectifweb.ca' http://127.0.0.1:5100/up && echo OK"
+ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets sante"
 
 # Vérifier que /cable reste fermé (attendu : 404). Toujours en HTTP/1.1 : en HTTP/2, la réponse trompe.
 curl -s -o /dev/null -w '%{http_code}\n' --http1.1 --max-time 4 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://secrets.collectifweb.ca/cable

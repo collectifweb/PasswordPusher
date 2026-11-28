@@ -9,7 +9,7 @@
 - **Templates**: ERB avec layout application.html.erb
 - **Base de données**: SQLite3 (production, fichier dans storage/db/)
 - **Storage/fichiers**: Volume Docker `/opt/PasswordPusher/storage`
-- **Déploiement**: Docker (pglombardo/pwpush:2.17.2, version épinglée) sur DO/RunCloud. Voir `deploy/` et `DEPLOY.md`
+- **Déploiement**: Docker (pglombardo/pwpush:2.17.2, version épinglée) sur le VPS OVH « CW apps » (RunCloud). Voir `deploy/` et `DEPLOY.md`
 - **Variables d'env**: `.env` sur le serveur (voir `deploy/.env.example`), pas de .env local
 - **Personnalisations CW**: CSS via volume mount, JS via nginx sub_filter (avec le nonce de la CSP,
   sans quoi la 2.x bloque le script), labels via cw-custom.js. Thème clair forcé (`PWP__THEME_MODE=light`).
@@ -38,12 +38,12 @@ Fusionner ensuite la même étiquette dans le dépôt, pour que ses alertes Depe
 
 ### Serveur
 
-- IP : 159.89.118.112
-- User : cwsecretsdaddou
+- IP : 51.222.220.6 (VPS OVH « CW apps »), depuis le 27/11/2026
+- User : cwsecretsdaddou, qui pilote le conteneur par `sudo cw-secrets <verbe>` (détail dans `DEPLOY.md`)
 - URL : secrets.collectifweb.ca
 - Panel : RunCloud
-- Serveur appelé à être remplacé vers la mi-décembre 2026 (dit par Alexandre le 16/11/2026) : Secrets
-  déménagera avec les autres applis. Plan à valider : `../CW_monitoring/docs/plan-migration-serveur-ubuntu-24.md`.
+- Ancien serveur 159.89.118.112 : conteneur arrêté, à ne jamais relancer. Migration :
+  `../CW_migration_vps/docs/plan-migration.md` § 7.
 
 ---
 
@@ -80,9 +80,9 @@ Fusionner ensuite la même étiquette dans le dépôt, pour que ses alertes Depe
 
 1. Modifier les fichiers dans `deploy/`. C'est `deploy/custom.css` qui part en prod ;
    `app/assets/stylesheets/custom.css` est le fichier officiel, remplacé en prod par ce montage.
-2. Copier sur le serveur : `scp deploy/custom.css cwsecretsdaddou@159.89.118.112:~/pwpush/`
-3. Redémarrer si nécessaire : `ssh ... "cd ~/pwpush && docker compose down && docker compose up -d"`
-4. Pour les configs nginx : copier dans `/etc/nginx-rc/extra.d/` puis `sudo nginx-rc -t && sudo systemctl reload nginx-rc`
+2. Déposer sur le serveur : `scp deploy/custom.css deploy/cw-custom.js cwsecretsdaddou@51.222.220.6:~/pwpush/`
+3. Installer et recréer le conteneur : `ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets installer-fichiers"`
+4. Pour les configs nginx (compte `ubuntu`) : copier dans `/etc/nginx-rc/extra.d/` puis `sudo nginx-rc -t && sudo systemctl reload nginx-rc`
 
 ---
 
