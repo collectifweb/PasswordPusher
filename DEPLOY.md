@@ -1,12 +1,13 @@
 ## Déploiement - RunCloud / VPS OVH « CW apps »
 
 **Serveur** : 51.222.220.6 (VPS « CW apps » chez OVH, Ubuntu 26.04), depuis le 27/11/2026. Avant : 159.89.118.112
-(DigitalOcean), où l'ancien conteneur reste arrêté : ne jamais le relancer, deux Secrets écriraient chacun dans sa base.
+(DigitalOcean) ; la copie de Secrets (conteneur, base, `.env`, image) y a été effacée le 01/12/2026.
 **User** : cwsecretsdaddou (connexion par clé ; ni sudo général ni accès direct à Docker : `sudo cw-secrets <verbe>`)
 **Administration** : compte `ubuntu` du VPS (compose, nginx, `.env`)
 **URL** : secrets.collectifweb.ca
 **Gestion serveur** : RunCloud
-**App** : Docker (pglombardo/pwpush:2.17.2, version épinglée ; 2.14.3 le 17/10/2026, 2.17.2 le 16/11/2026)
+**App** : Docker (pglombardo/pwpush:2.19.1, version épinglée ; 2.14.3 le 17/10/2026, 2.17.2 le 16/11/2026,
+2.19.1 le 01/12/2026)
 **Upstream** : https://github.com/pglombardo/PasswordPusher.git
 
 ### Fichiers sur le serveur
@@ -78,6 +79,10 @@ Toutes les customisations sont externes au container Docker :
 
 Les mises à jour upstream (`docker compose pull`) n'écrasent rien.
 
+Depuis la 2.18, l'appli interroge chaque nuit le site de l'auteur pour annoncer les nouvelles versions dans `/admin`
+(fermé ici). Le compose la coupe (`PWP__CHECK_FOR_UPDATES: "false"`) : la tâche reste au calendrier, mais s'arrête
+aussitôt, sans appel réseau. Les versions se suivent à la main (notes de version de l'amont).
+
 ---
 
 ## Procédure de mise à jour
@@ -110,12 +115,15 @@ Vérification :
 ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets sante; sudo cw-secrets version"
 ```
 
-Le 16/11/2026 (2.14.3 -> 2.17.2, 33 s de coupure), la bascule est passée par un script : contrôles, sauvegarde
-(`.env`, compose, base) dans `~/sauvegardes/`, bascule, retour automatique à l'ancienne version en cas d'échec.
-Il est gardé hors git, avec le parcours de contrôle dans le navigateur (le mode `complet` crée et lit un partage
-témoin) : `tasks/bascule-217.sh` et `tasks/parcours-secrets.js`. Le parcours sert tel quel. Le script, lui, a été écrit
-pour l'ancien serveur (compose dans `~/pwpush`, compte de déploiement dans le groupe docker) : sur le VPS « CW apps »,
-la même bascule passe par le compte `ubuntu`, `sudo` et `/opt/cw-docker/secrets/`. Bon modèle, à adapter avant usage.
+Les bascules passent par un script gardé hors git, avec le parcours de contrôle dans le navigateur (le mode
+`complet` crée et lit un partage témoin) : contrôles, copie d'avant bascule (`.env`, compose, base), bascule, retour
+automatique à l'ancienne version et à l'ancienne base en cas d'échec.
+- 16/11/2026, 2.14.3 -> 2.17.2, 33 s de coupure, ancien serveur : `tasks/bascule-217.sh`.
+- 01/12/2026, 2.17.2 -> 2.19.1, 26 s de coupure, VPS « CW apps » : `tasks/bascule-2191.sh`. Il se lance avec le compte
+  `ubuntu` (`ssh ubuntu@51.222.220.6 'sudo -n bash -s' < tasks/bascule-2191.sh`), lit le nouveau compose déposé dans
+  `/tmp`, et range sa copie dans `/srv/cw/secrets/sauvegardes/` (root, 700). Modèle pour la prochaine version : changer
+  les empreintes, les numéros de version et le nom du dossier de copie.
+- Parcours : `tasks/parcours-secrets.js` (`node tasks/parcours-secrets.js <adresse> <dossier> lecture|complet`).
 
 Les personnalisations CW (CSS, JS, env vars) survivent car elles sont montées en volume ou injectées par nginx, pas dans l'image.
 

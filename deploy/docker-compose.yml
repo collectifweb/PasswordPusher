@@ -3,7 +3,7 @@
 name: secrets
 services:
   pwpush:
-    image: pglombardo/pwpush@sha256:0fa747bb32c73141a54fc8584be7c092252d6fa631c6cab951df431e9d8e711a  # 2.17.2
+    image: pglombardo/pwpush@sha256:33cbdec2461bfe0e5af052a87d24dd0cd7f7f8377b85200edb5f8f68f4083a6c  # 2.19.1
     restart: unless-stopped
     user: "1000:1000"
     ports:
@@ -12,6 +12,10 @@ services:
       - storage:/opt/PasswordPusher/storage
       - /opt/cw-docker/secrets/custom.css:/opt/PasswordPusher/app/assets/stylesheets/custom.css:ro
     env_file: /srv/cw/secrets/.env
+    environment:
+      # 2.18+ : pas de requête quotidienne vers le site de l'auteur pour annoncer les mises à jour
+      # (visibles seulement dans /admin, fermé ici). On suit les versions nous-mêmes.
+      PWP__CHECK_FOR_UPDATES: "false"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 1g
