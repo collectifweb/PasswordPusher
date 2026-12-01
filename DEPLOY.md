@@ -25,6 +25,17 @@
 Base : SQLite dans le volume Docker `cw-secrets-storage` (`db/production.sqlite3`). Le conteneur tourne en UID 1000,
 sans aucune capacité Linux (`cap_drop: ALL`), plafonné à 1 Go de mémoire.
 
+### Sauvegarde
+
+Pas de sauvegarde propre à Secrets (décision d'Alexandre, 30/11/2026). La base ne garde que des partages de courte
+durée, et une copie de la base rangée près des clés serait une copie lisible de tous les secrets en cours.
+- VPS entier : sauvegarde automatique OVH Premium (7 jours) et instantané, dans l'espace client OVH.
+- Clés (`.env`) : une copie hors serveur, hors du dépôt (même empreinte que la prod le 30/11/2026).
+- Réglages et personnalisations : ce dépôt (`deploy/`).
+
+Avant une mise à jour de l'image, copie ponctuelle de la base et du `.env` (étape 3 de la procédure plus bas),
+effacée une fois la nouvelle version validée.
+
 ### Configs nginx (RunCloud)
 
 ```
