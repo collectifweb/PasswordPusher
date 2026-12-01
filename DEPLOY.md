@@ -102,7 +102,9 @@ ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets sante; sudo cw-secrets version
 Le 16/11/2026 (2.14.3 -> 2.17.2, 33 s de coupure), la bascule est passée par un script : contrôles, sauvegarde
 (`.env`, compose, base) dans `~/sauvegardes/`, bascule, retour automatique à l'ancienne version en cas d'échec.
 Il est gardé hors git, avec le parcours de contrôle dans le navigateur (le mode `complet` crée et lit un partage
-témoin) : `tasks/bascule-217.sh` et `tasks/parcours-secrets.js`. Bons modèles pour la prochaine version ou la migration.
+témoin) : `tasks/bascule-217.sh` et `tasks/parcours-secrets.js`. Le parcours sert tel quel. Le script, lui, a été écrit
+pour l'ancien serveur (compose dans `~/pwpush`, compte de déploiement dans le groupe docker) : sur le VPS « CW apps »,
+la même bascule passe par le compte `ubuntu`, `sudo` et `/opt/cw-docker/secrets/`. Bon modèle, à adapter avant usage.
 
 Les personnalisations CW (CSS, JS, env vars) survivent car elles sont montées en volume ou injectées par nginx, pas dans l'image.
 
