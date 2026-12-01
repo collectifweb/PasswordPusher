@@ -45,10 +45,10 @@ le visiteur annonce : `Forwarded` et `Client-IP` retirés, `X-Forwarded-For` rem
 Sinon un visiteur choisit son IP et échappe aux limites par IP de l'appli. Ça suppose qu'aucun proxy (CDN)
 ne se trouve devant nginx : en ajouter un obligerait à revoir ces lignes.
 
-nginx-rc : 1.31.1 depuis le 16/11/2026 (paquet RunCloud, `apt-get install nginx-rc`, qui ajoute
-`libmodsecurity3`). Avant une mise à jour, tester le nouveau programme sans l'installer :
-`apt-get download`, `dpkg-deb -x`, puis `nginx-rc -t -c /etc/nginx-rc/nginx.conf` avec ses bibliothèques
-(`LD_LIBRARY_PATH`). Au 16/11/2026, le dépôt RunCloud pour Ubuntu 20.04 n'avait rien de plus récent.
+nginx-rc : 1.31.9.1 sur le VPS « CW apps » (Ubuntu 26.04), relevé le 27/11/2026 (paquet RunCloud,
+`apt-get install nginx-rc`, qui ajoute `libmodsecurity3`). Avant une mise à jour, tester le nouveau programme
+sans l'installer : `apt-get download`, `dpkg-deb -x`, puis `nginx-rc -t -c /etc/nginx-rc/nginx.conf` avec ses
+bibliothèques (`LD_LIBRARY_PATH`).
 
 La CSP de la 2.x (`strict-dynamic`) n'exécute que les scripts qui portent son nonce. nginx le relit
 dans l'en-tête de la réponse et le recopie sur la balise de `cw-custom.js`. Si cette recopie se perd,
