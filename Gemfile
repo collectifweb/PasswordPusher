@@ -60,7 +60,7 @@ gem "kramdown", require: false
 gem "lockbox"
 gem "terser", "~> 1.2"
 gem "bootstrap"
-gem "json", "~> 3.1" # Legacy carry-over
+gem "json", "~> 3.2" # Legacy carry-over
 gem "apipie-rails"
 gem "config"
 gem "devise", "~> 5.0"
@@ -72,14 +72,14 @@ gem "puma"
 gem "kaminari", "~> 1.3"
 gem "invisible_captcha", "~> 2.3"
 gem "devise-i18n"
-gem "rails-i18n", "~> 8.1.0"
+gem "rails-i18n", "~> 8.1.2"
 gem "translation"
 gem "local_time"
 
 # For File Uploads
 gem "aws-sdk-s3", require: false
 gem "azure-blob", "~> 0.10.0", require: false
-gem "google-cloud-storage", "~> 1.62", require: false
+gem "google-cloud-storage", "~> 1.63", require: false
 
 # Database backends
 gem "mysql2"
