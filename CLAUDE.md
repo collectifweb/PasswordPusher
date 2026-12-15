@@ -2,17 +2,20 @@
 
 ## Project Context
 
-- **Stack**: Ruby on Rails / Puma / SolidQueue. Prod (image 2.19.1 depuis le 01/12/2026) : Rails 8.1.4.1, Ruby 4.0.10.
-  Dépôt : aligné sur l'étiquette officielle `v2.19.1` (même code que l'image en prod), plus les
+- **Stack**: Ruby on Rails / Puma / SolidQueue. Prod (image 2.20.1 depuis le 15/12/2026) : Rails 8.1.4.1, Ruby 4.0.10.
+  Dépôt : aligné sur l'étiquette officielle `v2.20.1` (même code que l'image en prod), plus les
   fichiers CW (`deploy/`, docs). Il suit la version épinglée, pas `master` (voir `DEPLOY.md`).
 - **CSS loading**: Sass compilé via cssbundling-rails + Bootstrap 5, custom.css Collectif chargé en dernier
 - **Templates**: ERB avec layout application.html.erb
 - **Base de données**: SQLite3 (production, fichier dans storage/db/)
 - **Storage/fichiers**: Volume Docker `/opt/PasswordPusher/storage`
-- **Déploiement**: Docker (pglombardo/pwpush:2.19.1, version épinglée) sur le VPS OVH « CW apps » (RunCloud). Voir `deploy/` et `DEPLOY.md`
+- **Déploiement**: Docker (pglombardo/pwpush:2.20.1, version épinglée) sur le VPS OVH « CW apps » (RunCloud). Voir `deploy/` et `DEPLOY.md`
 - **Variables d'env**: `.env` sur le serveur (voir `deploy/.env.example`), pas de .env local
 - **Personnalisations CW**: CSS via volume mount, JS via nginx sub_filter (avec le nonce de la CSP,
   sans quoi la 2.x bloque le script), labels via cw-custom.js. Thème clair forcé (`PWP__THEME_MODE=light`).
+- **Étape de clic** (depuis le 15/12/2026) : les liens finissent par `/r` et ouvrent d'abord une page « Afficher le
+  contenu » qui ne compte pas comme une vue (robots d'aperçu d'Outlook et Teams). Réglage dans le compose, page mise en
+  forme par cw-custom.js ; `GET /p/<jeton>` sans `/r` use toujours une vue.
 - **Le dépôt n'est pas la prod** : le serveur tourne l'image upstream, pas ce code. Ce qui concerne le
   code en service se vérifie dans le conteneur (`docker compose exec -T pwpush ...`, code dans
   `/opt/PasswordPusher`).
@@ -31,7 +34,7 @@ L'app utilise l'image Docker upstream (pas de build custom). Les personnalisatio
 - `deploy/nginx/` -> configs RunCloud/nginx pour reverse proxy (adresse réelle du visiteur) + injection (avec nonce) + blocage de `/cable` et `/pfb` + HSTS
 - Variables d'env dans `.env` pour branding, features, expiration
 
-**Mise à jour upstream** : la version est épinglée dans `deploy/docker-compose.yml` (2.19.1). Changer
+**Mise à jour upstream** : la version est épinglée dans `deploy/docker-compose.yml` (2.20.1). Changer
 de version = changer cette étiquette, après un essai local : la structure HTML et la CSP de l'image
 peuvent casser `custom.css` et `cw-custom.js` (voir `DEPLOY.md`). Ne jamais revenir à `stable`.
 Fusionner ensuite la même étiquette dans le dépôt, pour que ses alertes Dependabot restent celles de la prod.

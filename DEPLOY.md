@@ -6,8 +6,8 @@
 **Administration** : compte `ubuntu` du VPS (compose, nginx, `.env`)
 **URL** : secrets.collectifweb.ca
 **Gestion serveur** : RunCloud
-**App** : Docker (pglombardo/pwpush:2.19.1, version épinglée ; 2.14.3 le 17/10/2026, 2.17.2 le 16/11/2026,
-2.19.1 le 01/12/2026)
+**App** : Docker (pglombardo/pwpush:2.20.1, version épinglée ; 2.14.3 le 17/10/2026, 2.17.2 le 16/11/2026,
+2.19.1 le 01/12/2026, 2.20.1 le 15/12/2026)
 **Upstream** : https://github.com/pglombardo/PasswordPusher.git
 
 ### Fichiers sur le serveur
@@ -76,6 +76,13 @@ Toutes les customisations sont externes au container Docker :
 - **Thème** : clair seulement, sans bascule (`PWP__THEME_MODE=light`)
 - **Comptes** : fermés (`PWP__DISABLE_LOGINS=true`, `PWP__DISABLE_SIGNUPS=true` ; sans eux, la 2.x
   renvoie vers `/first_run` tant que la base n'a aucun compte)
+- **Étape de clic** (depuis le 15/12/2026) : `PWP__PW__RETRIEVAL_STEP_DEFAULT: "true"` dans le compose (il l'emporte sur
+  la ligne `false` du `.env`, qui reste identique à sa copie hors serveur) et case cochée de force par cw-custom.js. Le lien
+  donné finit par `/r` : il ouvre une page « Afficher le contenu », qui ne compte pas comme une vue, puis le contenu.
+  Les robots d'aperçu des messageries (Outlook et Teams : `SkypeUriPreview`) ouvraient le lien direct et usaient la
+  vue (14/12/2026). Vaut aussi pour l'API quand l'option n'est pas précisée. La page de clic est construite par
+  cw-custom.js (`customizeRetrievalStep`) : l'image n'y met qu'un lien nu, gardé tel quel. `GET /p/<jeton>` sans `/r`
+  use toujours une vue, comme `GET /p/<jeton>.json`.
 
 Les mises à jour upstream (`docker compose pull`) n'écrasent rien.
 
@@ -119,6 +126,9 @@ Les bascules passent par un script gardé hors git, avec le parcours de contrôl
 `complet` crée et lit un partage témoin) : contrôles, copie d'avant bascule (`.env`, compose, base), bascule, retour
 automatique à l'ancienne version et à l'ancienne base en cas d'échec.
 - 16/11/2026, 2.14.3 -> 2.17.2, 33 s de coupure, ancien serveur : `tasks/bascule-217.sh`.
+- 15/12/2026, 2.19.1 -> 2.20.1 avec l'étape de clic, 27 s de coupure : `tasks/bascule-2201.sh`. Une seule recréation : il
+  pose aussi `custom.css` et `cw-custom.js` (lus dans `~cwsecretsdaddou/pwpush/`, empreintes contrôlées) et les remet en
+  cas de retour. Les contrôles seuls, sans coupure : `sed -n '1,/^echo "OK"/p' tasks/bascule-2201.sh | ssh ... 'sudo -n bash -s'`.
 - 01/12/2026, 2.17.2 -> 2.19.1, 26 s de coupure, VPS « CW apps » : `tasks/bascule-2191.sh`. Il se lance avec le compte
   `ubuntu` (`ssh ubuntu@51.222.220.6 'sudo -n bash -s' < tasks/bascule-2191.sh`), lit le nouveau compose déposé dans
   `/tmp`, et range sa copie dans `/srv/cw/secrets/sauvegardes/` (root, 700). Modèle pour la prochaine version : changer
@@ -131,7 +141,7 @@ Les personnalisations CW (CSS, JS, env vars) survivent car elles sont montées e
 
 > **Attention** : `/cable` est fermé par nginx (`app-secrets.location.main-before.cable.conf`). Si une nouvelle version de l'image se sert du websocket, ce blocage la cassera : vérifier dans le navigateur qu'aucune page ne tente d'ouvrir `/cable`.
 
-> **Attention** : `/pfb` (adresses internes d'envoi et de lecture de fichiers) est fermé par nginx (`app-secrets.location.main-before.pfb.conf`). Pour activer le partage de fichiers (`PWP__ENABLE_FILE_PUSHES`), il faut d'abord retirer ce fichier.
+> **Attention** : `/pfb` (adresses internes d'envoi et de lecture de fichiers, dont les `/pfb/multipart_uploads*` de la 2.20) est fermé par nginx (`app-secrets.location.main-before.pfb.conf`). Pour activer le partage de fichiers (`PWP__ENABLE_FILE_PUSHES`), il faut d'abord retirer ce fichier.
 
 ### 2. Mise à jour du repo local (sync avec upstream)
 

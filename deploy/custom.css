@@ -87,15 +87,40 @@ footer.footer nav {
     margin-left: 0.1rem;
 }
 
-/* ===== Bloc preview après création ===== */
-#cw-preview-block #cw-big-copy {
+/* ===== Bloc preview après création, et bouton de la page de clic ===== */
+#cw-preview-block #cw-big-copy,
+#cw-step .btn {
     min-width: 18rem;
     box-shadow: 0 4px 14px rgba(38, 139, 120, 0.25);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-#cw-preview-block #cw-big-copy:hover {
+#cw-preview-block #cw-big-copy:hover,
+#cw-step .btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(38, 139, 120, 0.35);
+}
+/* L'ombre ci-dessus remplace l'anneau de focus de Bootstrap : on le rend au clavier */
+#cw-preview-block #cw-big-copy:focus-visible,
+#cw-step .btn:focus-visible {
+    outline: 3px solid rgba(38, 139, 120, 0.55);
+    outline-offset: 3px;
+}
+
+/* ===== Page de clic (/p/:jeton/r), construite par cw-custom.js ===== */
+#cw-step {
+    max-width: 32rem;
+    padding: 0 1rem;
+}
+#cw-step h1 {
+    color: #2f2e2e;
+    text-wrap: balance;
+}
+#cw-step p {
+    text-wrap: pretty;
+}
+#cw-step .cw-step-logo {
+    width: 72px;
+    height: 72px;
 }
 #cw-preview-block .lead {
     color: #2f2e2e;

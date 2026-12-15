@@ -3,7 +3,7 @@
 name: secrets
 services:
   pwpush:
-    image: pglombardo/pwpush@sha256:33cbdec2461bfe0e5af052a87d24dd0cd7f7f8377b85200edb5f8f68f4083a6c  # 2.19.1
+    image: pglombardo/pwpush@sha256:e1c6c0c517d74965ddc462621c8ee89b4bc8bee219a85040e4e1183dacb12f95  # 2.20.1
     restart: unless-stopped
     user: "1000:1000"
     ports:
@@ -16,6 +16,9 @@ services:
       # 2.18+ : pas de requête quotidienne vers le site de l'auteur pour annoncer les mises à jour
       # (visibles seulement dans /admin, fermé ici). On suit les versions nous-mêmes.
       PWP__CHECK_FOR_UPDATES: "false"
+      # Étape de clic (lien en /r) : la page « cliquez pour continuer » ne compte pas comme une vue, si bien que les
+      # robots d'aperçu des messageries (Outlook, Teams…) n'usent plus le lien. L'emporte sur la ligne false du .env.
+      PWP__PW__RETRIEVAL_STEP_DEFAULT: "true"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 1g

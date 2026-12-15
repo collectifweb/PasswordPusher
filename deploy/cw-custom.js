@@ -20,6 +20,7 @@
   function init() {
     customizeNewForm();
     customizePreviewPage();
+    customizeRetrievalStep();
     fixViewPushLabel();
   }
 
@@ -207,9 +208,10 @@
   }
 
   function normalizeHiddenOptions() {
+    // Étape de clic toujours active : les robots d'aperçu des messageries n'usent plus le lien
     var retrieval = document.getElementById('push_retrieval_step');
     if (retrieval) {
-      retrieval.checked = false;
+      retrieval.checked = true;
     }
 
     var deletable = document.getElementById('push_deletable_by_viewer');
@@ -265,6 +267,56 @@
         }, 2500);
       });
     });
+  }
+
+  // ============================================================
+  // Page de clic (/p/:token/r) : le destinataire y arrive avant le contenu.
+  // Elle ne compte pas comme une vue ; l'image n'y met qu'un lien nu.
+  // ============================================================
+  function customizeRetrievalStep() {
+    if (!/^\/p\/[^/]+\/r\/?$/.test(location.pathname)) return;
+    if (document.getElementById('cw-step')) return;
+    var link = document.querySelector('a[rel="no-prefetch"]');
+    if (!link || !link.parentNode) return;
+
+    var block = document.createElement('div');
+    block.id = 'cw-step';
+    block.className = 'text-center';
+
+    var icon = document.querySelector('link[rel="apple-touch-icon"][sizes="180x180"]');
+    if (icon) {
+      var img = document.createElement('img');
+      img.src = icon.href;
+      img.alt = '';
+      img.width = 72;
+      img.height = 72;
+      img.className = 'cw-step-logo mb-4';
+      block.appendChild(img);
+    }
+
+    var title = document.createElement('h1');
+    title.className = 'h3 fw-semibold mb-3';
+    title.textContent = 'Un contenu confidentiel vous a été transmis';
+    block.appendChild(title);
+
+    var text = document.createElement('p');
+    text.className = 'text-muted mb-4';
+    text.textContent = 'Pour le protéger, il ne s’affiche qu’après votre clic. ' +
+      'Le nombre de consultations est limité : ouvrez-le au moment de vous en servir.';
+    block.appendChild(text);
+
+    // Le lien d'origine est gardé tel quel (adresse, rel="no-prefetch", data-turbo) : seul son habit change
+    var holder = link.parentNode;
+    link.className = 'btn btn-success btn-lg px-5 py-3 fs-5';
+    link.innerHTML = '<em class="bi bi-eye" aria-hidden="true"></em>&nbsp;&nbsp;Afficher le contenu';
+    block.appendChild(link);
+
+    var brand = document.createElement('p');
+    brand.className = 'small text-muted mt-5 mb-0';
+    brand.textContent = document.title;
+    block.appendChild(brand);
+
+    holder.parentNode.replaceChild(block, holder);
   }
 
   // La traduction 2.x écrit « Voir Ce Partage » : on remet les minuscules
