@@ -110,8 +110,8 @@ Pour appliquer une nouvelle version :
 4. Appliquer, avec le compte `ubuntu` (le compose appartient à root) :
 
 ```bash
-scp deploy/docker-compose.yml ubuntu@51.222.220.6:/tmp/compose.yml
-ssh ubuntu@51.222.220.6
+scp -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu deploy/docker-compose.yml ubuntu@51.222.220.6:/tmp/compose.yml
+ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu ubuntu@51.222.220.6
 sudo install -o root -g root -m 0644 /tmp/compose.yml /opt/cw-docker/secrets/compose.yml
 sudo cw-secrets redemarrer          # télécharge l'image et recrée le conteneur (sain en 21 s le 27/11/2026)
 sudo cw-secrets journaux | grep -E "Version|migrat"
@@ -130,7 +130,7 @@ automatique à l'ancienne version et à l'ancienne base en cas d'échec.
   pose aussi `custom.css` et `cw-custom.js` (lus dans `~cwsecretsdaddou/pwpush/`, empreintes contrôlées) et les remet en
   cas de retour. Les contrôles seuls, sans coupure : `sed -n '1,/^echo "OK"/p' tasks/bascule-2201.sh | ssh ... 'sudo -n bash -s'`.
 - 01/12/2026, 2.17.2 -> 2.19.1, 26 s de coupure, VPS « CW apps » : `tasks/bascule-2191.sh`. Il se lance avec le compte
-  `ubuntu` (`ssh ubuntu@51.222.220.6 'sudo -n bash -s' < tasks/bascule-2191.sh`), lit le nouveau compose déposé dans
+  `ubuntu` (`ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu ubuntu@51.222.220.6 'sudo -n bash -s' < tasks/bascule-2191.sh`), lit le nouveau compose déposé dans
   `/tmp`, et range sa copie dans `/srv/cw/secrets/sauvegardes/` (root, 700). Modèle pour la prochaine version : changer
   les empreintes, les numéros de version et le nom du dossier de copie.
 - Parcours : `tasks/parcours-secrets.js` (`node tasks/parcours-secrets.js <adresse> <dossier> lecture|complet`).
@@ -173,8 +173,8 @@ scp deploy/custom.css deploy/cw-custom.js cwsecretsdaddou@51.222.220.6:~/pwpush/
 ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets installer-fichiers"
 
 # Configs nginx (si modifiées), avec le compte ubuntu
-scp deploy/nginx/*.conf ubuntu@51.222.220.6:/tmp/
-ssh ubuntu@51.222.220.6 "sudo cp /tmp/app-secrets.*.conf /etc/nginx-rc/extra.d/ && sudo nginx-rc -t && sudo systemctl reload nginx-rc"
+scp -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu deploy/nginx/*.conf ubuntu@51.222.220.6:/tmp/
+ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu ubuntu@51.222.220.6 "sudo cp /tmp/app-secrets.*.conf /etc/nginx-rc/extra.d/ && sudo nginx-rc -t && sudo systemctl reload nginx-rc"
 ```
 
 ---
@@ -192,7 +192,7 @@ ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets redemarrer"
 curl -s https://secrets.collectifweb.ca/api/v1/version.json
 
 # Recharger nginx (compte ubuntu)
-ssh ubuntu@51.222.220.6 "sudo nginx-rc -t && sudo systemctl reload nginx-rc"
+ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_vps3_ubuntu ubuntu@51.222.220.6 "sudo nginx-rc -t && sudo systemctl reload nginx-rc"
 
 # Health check
 ssh cwsecretsdaddou@51.222.220.6 "sudo cw-secrets sante"
